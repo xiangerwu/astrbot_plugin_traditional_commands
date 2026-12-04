@@ -7,11 +7,14 @@ import shutil
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 
 from opencc import OpenCC
 
+from core import webui as webui_module
 from core.webui import (
+    BUILDS,
     LITERALS,
     LOCALE_ASSET,
     LOCALE_SHA256,
@@ -26,6 +29,7 @@ from core.webui import (
 )
 
 REFERENCE = os.environ.get("ASTRBOT_REFERENCE")
+REFERENCE_4303 = os.environ.get("ASTRBOT_REFERENCE_4303")
 
 
 class TextTests(unittest.TestCase):
@@ -40,6 +44,53 @@ class TextTests(unittest.TestCase):
             translate_asset(b'export default {text:"unknown"}', OpenCC("s2twp"))
         with self.assertRaises(ValueError):
             add_language_option(b'const input="do not change"')
+
+
+class BuildTableTests(unittest.TestCase):
+    def fake_main(self, build):
+        return (
+            "const Qo={"
+            + build["loader"]
+            + "};const o=()=>[OPT];a=LOC;t=e&&LOC;"
+        ).replace("OPT", webui_module.OPTION).replace("LOC", webui_module.LOCALES).encode()
+
+    def test_each_reviewed_build_gets_exact_replacement_counts(self):
+        self.assertEqual(
+            [b["main_asset"] for b in BUILDS],
+            ["assets/index-G8Mkbqos.js", "assets/index-CIndWauL.js"],
+        )
+        for build in BUILDS:
+            source = self.fake_main(build)
+            patched = dict(build, main_sha256=hashlib.sha256(source).hexdigest())
+            with unittest.mock.patch.object(webui_module, "BUILDS", (patched,)):
+                text = add_language_option(source).decode()
+            self.assertEqual(text.count('"zh-TW":()=>Te('), 1)
+            self.assertEqual(text.count('label:"繁體中文",flag:""'), 1)
+            self.assertEqual(text.count('["zh-CN","zh-TW","en-US","ru-RU","ja-JP"]'), 2)
+
+    def test_reviewed_hash_with_other_build_loader_is_rejected(self):
+        source = self.fake_main(BUILDS[0])
+        patched = dict(BUILDS[1], main_sha256=hashlib.sha256(source).hexdigest())
+        with unittest.mock.patch.object(webui_module, "BUILDS", (patched,)):
+            with self.assertRaises(ValueError):
+                add_language_option(source)
+
+
+@unittest.skipUnless(REFERENCE_4303, "Needs ASTRBOT_REFERENCE_4303 for 4.30.3 assets")
+class WebUI4303Tests(unittest.TestCase):
+    def test_reviewed_4303_assets(self):
+        main = (Path(REFERENCE_4303) / "webui-main.js").read_bytes()
+        locale = (Path(REFERENCE_4303) / "webui-zh-CN.js").read_bytes()
+        self.assertEqual(hashlib.sha256(main).hexdigest(), BUILDS[1]["main_sha256"])
+        self.assertEqual(hashlib.sha256(locale).hexdigest(), BUILDS[1]["locale_sha256"])
+        text = add_language_option(main).decode()
+        self.assertIn("./traditional-commands-zh-TW.js", text)
+        self.assertIn('label:"繁體中文",flag:""', text)
+        translated = translate_asset(locale, OpenCC("s2twp")).decode()
+        self.assertEqual(
+            LITERALS.sub('"TEXT"', locale.decode()), LITERALS.sub('"TEXT"', translated)
+        )
+        self.assertIn("載入中", translated)
 
 
 @unittest.skipUnless(

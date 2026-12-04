@@ -5,12 +5,34 @@ import re
 from functools import wraps
 from pathlib import Path
 
-# AstrBot 4.29.4 deployed dashboard asset, reviewed as a locale data module.
+# Reviewed AstrBot dashboard builds. Each entry pairs a locale data module with
+# the main asset that loads it, plus the exact i18n snippets to extend.
 # Unknown builds must keep their original asset instead of guessing its role.
-LOCALE_ASSET = "assets/index-Bs76R583.js"
-LOCALE_SHA256 = "08972d27cc3f86f6c591728aae427491626e73e24e324abcd94a6fa2f2873c31"
-MAIN_ASSET = "assets/index-G8Mkbqos.js"
-MAIN_SHA256 = "046e8be9ca52b35001407c5755995d80b5d7abd6d892f7e6e2717315b9b9b190"
+BUILDS = (
+    {
+        # AstrBot 4.29.4
+        "locale_asset": "assets/index-Bs76R583.js",
+        "locale_sha256": "08972d27cc3f86f6c591728aae427491626e73e24e324abcd94a6fa2f2873c31",
+        "main_asset": "assets/index-G8Mkbqos.js",
+        "main_sha256": "046e8be9ca52b35001407c5755995d80b5d7abd6d892f7e6e2717315b9b9b190",
+        "loader": '"zh-CN":()=>Te(()=>import("./index-Bs76R583.js"),[]).then(e=>e.default)',
+    },
+    {
+        # AstrBot 4.30.3
+        "locale_asset": "assets/zh-CN-Rfib2rQE.js",
+        "locale_sha256": "e284ab5037dcf6bb07650fb2509dbe761d8882da386a04971803b09634b7b82f",
+        "main_asset": "assets/index-CIndWauL.js",
+        "main_sha256": "eace201e832721415d21ea8d7290af7c4f8f37ba443d644dae69bf34b5caaac7",
+        "loader": '"zh-CN":()=>Te(()=>import("./zh-CN-Rfib2rQE.js"),[]).then(e=>e.default)',
+    },
+)
+# Backward-compatible names for the first reviewed build (4.29.4).
+LOCALE_ASSET = BUILDS[0]["locale_asset"]
+LOCALE_SHA256 = BUILDS[0]["locale_sha256"]
+MAIN_ASSET = BUILDS[0]["main_asset"]
+MAIN_SHA256 = BUILDS[0]["main_sha256"]
+OPTION = '{value:"zh-CN",label:"简体中文",flag:"🇨🇳"}'
+LOCALES = '["zh-CN","en-US","ru-RU","ja-JP"]'
 TRADITIONAL_ASSET = "assets/traditional-commands-zh-TW.js"
 LITERALS = re.compile(
     r'"(?:\\[\s\S]|[^"\\])*"|\'(?:\\[\s\S]|[^\'\\])*\'|`(?:\\[\s\S]|[^`\\])*`'
@@ -33,7 +55,8 @@ def translate_text(value, converter):
 
 
 def translate_asset(source, converter):
-    if hashlib.sha256(source).hexdigest() != LOCALE_SHA256:
+    digest = hashlib.sha256(source).hexdigest()
+    if not any(b["locale_sha256"] == digest for b in BUILDS):
         raise ValueError("未核對的 WebUI 語系檔，維持原始內容")
     text = source.decode("utf-8")
 
@@ -49,12 +72,12 @@ def translate_asset(source, converter):
 
 def add_language_option(source):
     """Extend only the reviewed loader, menu and saved-language allowlists."""
-    if hashlib.sha256(source).hexdigest() != MAIN_SHA256:
+    digest = hashlib.sha256(source).hexdigest()
+    build = next((b for b in BUILDS if b["main_sha256"] == digest), None)
+    if build is None:
         raise ValueError("未核對的 WebUI 主程式，維持原始介面")
     text = source.decode("utf-8")
-    loader = '"zh-CN":()=>Te(()=>import("./index-Bs76R583.js"),[]).then(e=>e.default)'
-    option = '{value:"zh-CN",label:"简体中文",flag:"🇨🇳"}'
-    locales = '["zh-CN","en-US","ru-RU","ja-JP"]'
+    loader = build["loader"]
     changes = (
         (
             loader,
@@ -62,8 +85,8 @@ def add_language_option(source):
             + ',"zh-TW":()=>Te(()=>import("./traditional-commands-zh-TW.js"),[]).then(e=>e.default)',
             1,
         ),
-        (option, option + ',{value:"zh-TW",label:"繁體中文",flag:""}', 1),
-        (locales, '["zh-CN","zh-TW","en-US","ru-RU","ja-JP"]', 2),
+        (OPTION, OPTION + ',{value:"zh-TW",label:"繁體中文",flag:""}', 1),
+        (LOCALES, '["zh-CN","zh-TW","en-US","ru-RU","ja-JP"]', 2),
     )
     for before, after, count in changes:
         if text.count(before) != count:
@@ -98,14 +121,22 @@ class WebUILocale:
         def resolve(service, static_folder, requested_path):
             # The official resolver still performs path and file validation.
             path = original(service, static_folder, requested_path)
-            if not self.active or requested_path not in (MAIN_ASSET, TRADITIONAL_ASSET):
+            if not self.active or (
+                requested_path != TRADITIONAL_ASSET
+                and requested_path not in {b["main_asset"] for b in BUILDS}
+            ):
                 return path
-            main = original(service, static_folder, MAIN_ASSET)
-            locale = original(service, static_folder, LOCALE_ASSET)
-            if main is None or locale is None:
+            for build in BUILDS:
+                if requested_path not in (build["main_asset"], TRADITIONAL_ASSET):
+                    continue
+                main = original(service, static_folder, build["main_asset"])
+                locale = original(service, static_folder, build["locale_asset"])
+                if main is not None and locale is not None:
+                    break
+            else:
                 return path
             try:
-                return self.translated_files(main, locale)[requested_path]
+                return self.translated_files(build, main, locale)[requested_path]
             except (OSError, UnicodeError, ValueError) as exc:
                 if not self.warned:
                     self.logger.warning(
@@ -120,18 +151,22 @@ class WebUILocale:
             "[traditional_commands] WebUI 繁體選項已開啟；重新整理後選擇繁體中文"
         )
 
-    def translated_files(self, main_path, locale_path):
+    def translated_files(self, build, main_path, locale_path):
         main = Path(main_path).read_bytes()
         source = Path(locale_path).read_bytes()
         if (
-            hashlib.sha256(source).hexdigest() != LOCALE_SHA256
-            or hashlib.sha256(main).hexdigest() != MAIN_SHA256
+            hashlib.sha256(source).hexdigest() != build["locale_sha256"]
+            or hashlib.sha256(main).hexdigest() != build["main_sha256"]
         ):
             raise ValueError("WebUI 建置不同，維持原始語系；需要重新核對")
-        if self.cached is not None and all(p.is_file() for p in self.cached.values()):
+        if (
+            self.cached is not None
+            and build["main_asset"] in self.cached
+            and all(p.is_file() for p in self.cached.values())
+        ):
             return self.cached
         assets = {
-            MAIN_ASSET: add_language_option(main),
+            build["main_asset"]: add_language_option(main),
             TRADITIONAL_ASSET: translate_asset(source, self.converter),
         }
         self.data_dir.mkdir(parents=True, exist_ok=True)
