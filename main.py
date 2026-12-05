@@ -1,11 +1,13 @@
 from astrbot.api import AstrBotConfig, logger
 from astrbot.api.event import filter
+from astrbot.api.message_components import Plain
 from astrbot.api.star import Context, Star, StarTools
 from astrbot.core.star.filter.command import CommandFilter
 from astrbot.core.star.filter.command_group import CommandGroupFilter
 from astrbot.core.star.star import star_map
 from astrbot.core.star.star_handler import star_handlers_registry
 
+from .core.codex_pulse import CodexPulseLocale
 from .core.runtime import Compatibility
 from .core.webui import WebUILocale
 
@@ -15,12 +17,20 @@ class TraditionalCommandsPlugin(Star):
         super().__init__(context)
         self.config = config
         self.webui = None
+        self.codex_pulse = None
         self.compatibility = Compatibility(
             star_handlers_registry, star_map, CommandFilter, CommandGroupFilter, logger
         )
 
     async def initialize(self):
         self.compatibility.install()
+        try:
+            self.codex_pulse = CodexPulseLocale(
+                star_map, star_handlers_registry, Plain, logger
+            )
+            self.codex_pulse.install()
+        except ImportError:
+            logger.warning("[traditional_commands] 缺少 OpenCC，Codex Pulse 保留原文。")
         if self.config.get("webui_traditional_enabled", False):
             from astrbot.dashboard.services.static_file_service import StaticFileService
 
@@ -39,8 +49,12 @@ class TraditionalCommandsPlugin(Star):
     @filter.on_plugin_loaded()
     async def plugin_loaded(self, metadata):
         self.compatibility.install()
+        if self.codex_pulse:
+            self.codex_pulse.install()
 
     async def terminate(self):
+        if self.codex_pulse:
+            self.codex_pulse.uninstall()
         if self.webui:
             self.webui.uninstall()
         self.compatibility.uninstall()

@@ -5,12 +5,12 @@ import re
 from functools import wraps
 from pathlib import Path
 
-# AstrBot 4.29.4 deployed dashboard asset, reviewed as a locale data module.
+# AstrBot 4.30.3 deployed dashboard asset, reviewed as a locale data module.
 # Unknown builds must keep their original asset instead of guessing its role.
-LOCALE_ASSET = "assets/index-Bs76R583.js"
-LOCALE_SHA256 = "08972d27cc3f86f6c591728aae427491626e73e24e324abcd94a6fa2f2873c31"
-MAIN_ASSET = "assets/index-G8Mkbqos.js"
-MAIN_SHA256 = "046e8be9ca52b35001407c5755995d80b5d7abd6d892f7e6e2717315b9b9b190"
+LOCALE_ASSET = "assets/zh-CN-Rfib2rQE.js"
+LOCALE_SHA256 = "e284ab5037dcf6bb07650fb2509dbe761d8882da386a04971803b09634b7b82f"
+MAIN_ASSET = "assets/index-CIndWauL.js"
+MAIN_SHA256 = "eace201e832721415d21ea8d7290af7c4f8f37ba443d644dae69bf34b5caaac7"
 TRADITIONAL_ASSET = "assets/traditional-commands-zh-TW.js"
 LITERALS = re.compile(
     r'"(?:\\[\s\S]|[^"\\])*"|\'(?:\\[\s\S]|[^\'\\])*\'|`(?:\\[\s\S]|[^`\\])*`'
@@ -52,7 +52,7 @@ def add_language_option(source):
     if hashlib.sha256(source).hexdigest() != MAIN_SHA256:
         raise ValueError("未核對的 WebUI 主程式，維持原始介面")
     text = source.decode("utf-8")
-    loader = '"zh-CN":()=>Te(()=>import("./index-Bs76R583.js"),[]).then(e=>e.default)'
+    loader = '"zh-CN":()=>Te(()=>import("./zh-CN-Rfib2rQE.js"),[]).then(e=>e.default)'
     option = '{value:"zh-CN",label:"简体中文",flag:"🇨🇳"}'
     locales = '["zh-CN","en-US","ru-RU","ja-JP"]'
     changes = (

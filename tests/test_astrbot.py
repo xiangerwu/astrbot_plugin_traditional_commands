@@ -1,4 +1,4 @@
-"""Integration checks against externally supplied AstrBot 4.29.4 source.
+"""Integration checks against externally supplied AstrBot 4.30.3 source.
 
 AST loading removes imports/decorators only. Filter, waking, registry and
 upstream handler bodies execute unchanged; no upstream code is redistributed.
@@ -98,6 +98,9 @@ class Event:
     def get_button_interaction(self):
         return None
 
+    def get_ui_interaction(self):
+        return None
+
     def stop_event(self):
         self.stopped = True
 
@@ -144,8 +147,18 @@ class AstrBotTests(unittest.IsolatedAsyncioTestCase):
             "USER_SESSIONS": {},
             "MessageChain": Message,
             "MessageEventResult": Message,
+            "get_config_locale": lambda config: "zh-CN",
+            "translate": lambda key, locale, **params: key,
         }
-        for name in ("At", "AtAll", "Reply", "ButtonInteraction", "ButtonActionFilter"):
+        for name in (
+            "At",
+            "AtAll",
+            "Reply",
+            "ButtonInteraction",
+            "ButtonActionFilter",
+            "UIInteraction",
+            "UIActionFilter",
+        ):
             self.ns[name] = type(name, (), {})
         load_definitions("astrbot__core__star__filter__command.py", self.ns)
         load_definitions("astrbot__core__star__filter__command_group.py", self.ns)
@@ -172,7 +185,10 @@ class AstrBotTests(unittest.IsolatedAsyncioTestCase):
             "plugin_set": ["*"],
         }
         self.stage = self.ns["WakingCheckStage"]()
-        self.stage.ctx = NS(astrbot_config=self.config)
+        self.stage.ctx = NS(
+            astrbot_config=self.config,
+            plugin_manager=NS(context=NS(get_config=lambda **_: self.config)),
+        )
         self.stage.ignore_bot_self_message = False
         self.stage.ignore_at_all = True
         self.stage.friend_message_needs_wake_prefix = True
@@ -235,6 +251,9 @@ class AstrBotTests(unittest.IsolatedAsyncioTestCase):
     async def dispatch(self, text, sender="admin", session_disabled=False):
         event = Event(text, sender)
         event.set_extra("test_session_disabled", session_disabled)
+        self.stage.ctx.plugin_manager.context.get_config = lambda **_: self.config | (
+            {"plugin_set": []} if session_disabled else {}
+        )
         await self.stage.process(event)
         for handler in event.get_extra("activated_handlers", []):
             result = handler.handler(
@@ -314,6 +333,36 @@ class AstrBotTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(self.calls), before)
             self.assertTrue(event.stopped)
             self.assertEqual(len(event.sent), 1)
+
+    async def test_codex_pulse_parameters_aliases_and_unknown_version(self):
+        handler, command = self.add(
+            "astrbot_plugin_codex_pulse",
+            "v1.0.1",
+            "codex",
+            aliases={"codex重置"},
+            params={"action": "状态", "kind": "全部"},
+        )
+        self.runtime.install()
+        for text, action, kind in (
+            ("codex 狀態", "状态", "全部"),
+            ("codex 預測", "预测", "全部"),
+            ("codex 訂閱", "订阅", "全部"),
+            ("codex 幫助", "帮助", "全部"),
+            ("codex 測試 發卡", "测试", "发卡"),
+            ("codex 測試 預告", "测试", "预告"),
+            ("codex test 發卡", "test", "发卡"),
+            ("codex test 預告", "test", "预告"),
+            ("codex重置 測試 發卡", "测试", "发卡"),
+            ("codex status", "status", "全部"),
+        ):
+            await self.dispatch("/" + text)
+            self.assertEqual(self.calls[-1][1], {"action": action, "kind": kind})
+        self.runtime.uninstall()
+        self.plugins[handler.handler_module_path].version = "v1.0.2"
+        self.runtime.install()
+        await self.dispatch("/codex 狀態")
+        self.assertEqual(self.calls[-1][1]["action"], "狀態")
+        self.assertEqual(command.alias, {"codex重置"})
 
     async def test_image_versions_preserve_commands_and_free_text(self):
         rows = [

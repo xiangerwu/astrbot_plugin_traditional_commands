@@ -17,7 +17,7 @@
 | 指令／子指令 | `预设` | `預設` |
 | 固定選項 | `预设 删除` | `預設 刪除` |
 
-## 表情包管理器 5.3.5、5.3.6
+## 表情包管理器 5.3.5、5.3.6、5.5.2
 
 上游：[anka-afk/astrbot_plugin_meme_manager](https://github.com/anka-afk/astrbot_plugin_meme_manager)
 
@@ -37,7 +37,7 @@
 | 指令／子指令 | `表情管理 从云端覆盖` | `表情管理 從雲端覆蓋` |
 | 指令／子指令 | `表情管理 图库统计` | `表情管理 圖庫統計` |
 
-## 認主 4.4.1
+## 認主 4.4.1、4.6.0
 
 上游：[QuanWander/astrbot_plugin_master_aware](https://github.com/QuanWander/astrbot_plugin_master_aware)
 
@@ -73,7 +73,7 @@
 | 固定選項 | `管理 计数器 间隔` | `管理 計數器 間隔` |
 | 固定選項 | `管理 计数器 数量` | `管理 計數器 數量` |
 
-## 更好的幫助 1.3.1
+## 更好的幫助 1.3.1、3.8.5
 
 上游：[yuexuan6699/astrbot_plugin_help_page](https://github.com/yuexuan6699/astrbot_plugin_help_page)
 
@@ -91,7 +91,7 @@
 | 指令／子指令 | `收款码` | `收款碼` |
 | 指令／子指令 | `余额` | `餘額` |
 
-## 梗Wiki 0.9.0
+## 梗Wiki 0.9.0、0.9.0+local.1
 
 上游：[Niox1337/astrbot_plugin_gengwiki](https://github.com/Niox1337/astrbot_plugin_gengwiki)
 
@@ -132,3 +132,40 @@
 | 固定選項 | `群发 预设` | `群發 預設` |
 | 固定選項 | `群发 历史` | `群發 歷史` |
 | 固定選項 | `群发 预设 删除` | `群發 預設 刪除` |
+
+## Codex Pulse v1.0.1
+
+上游：[Eason4869/astrbot_plugin_codex_pulse](https://github.com/Eason4869/astrbot_plugin_codex_pulse)
+
+| 類型 | 原寫法 | 繁體寫法 |
+|---|---|---|
+| 固定選項 | `codex 状态` | `codex 狀態` |
+| 固定選項 | `codex 预测` | `codex 預測` |
+| 固定選項 | `codex 订阅` | `codex 訂閱` |
+| 固定選項 | `codex 帮助` | `codex 幫助` |
+| 固定選項 | `codex 测试` | `codex 測試` |
+| 固定選項 | `codex 测试 发卡` | `codex 測試 發卡` |
+| 固定選項 | `codex 测试 预告` | `codex 測試 預告` |
+| 固定選項 | `codex test 发卡` | `codex test 發卡` |
+| 固定選項 | `codex test 预告` | `codex test 預告` |
+
+`codex重置` 別名同樣接受繁體選項；測試、訂閱與取消仍由原插件檢查管理員權限。
+
+## 可自訂好感度系統 Favour Ultra v4.4.16、v4.4.16-daily.1
+
+只轉換指令入口，回應、參數、好感度規則及權限保持原樣。
+
+| 原寫法 | 繁體寫法 |
+|---|---|
+| `查询好感度` | `查詢好感度` |
+| `查询当前好感度` | `查詢當前好感度` |
+| `查询全部好感度` | `查詢全部好感度` |
+| `查询全局好感度` | `查詢全局好感度` |
+| `修改关系` | `修改關係` |
+| `解除关系` | `解除關係` |
+| `全局修改关系` | `全局修改關係` |
+| `全局解除关系` | `全局解除關係` |
+| `跨会话修改` | `跨會話修改` |
+| `清空当前好感度` | `清空當前好感度` |
+| `好感度帮助` | `好感度幫助` |
+| `好感度指令帮助` | `好感度指令幫助` |

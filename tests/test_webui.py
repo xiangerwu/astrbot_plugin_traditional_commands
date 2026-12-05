@@ -240,20 +240,20 @@ class WebUITests(unittest.TestCase):
         subprocess.run(
             ["node", "--check", str(module)], check=True, capture_output=True
         )
-        start, end = patched.index('Qo={"zh-CN"'), patched.index("const Ly=")
+        start, end = patched.index('lu={"zh-CN"'), patched.index("const Hy=")
         original = self.main_source.decode("utf-8")
-        self.assertEqual(patched[:start], original[: original.index('Qo={"zh-CN"')])
-        self.assertEqual(patched[end:], original[original.index("const Ly=") :])
+        self.assertEqual(patched[:start], original[: original.index('lu={"zh-CN"')])
+        self.assertEqual(patched[end:], original[original.index("const Hy=") :])
         block = "const " + patched[start:end]
         # Run the deployed i18n code; replace only its external chunk URLs and Vue/browser primitives.
         for filename, content in {
-            "index-Bs76R583.js": self.source.decode(),
+            "zh-CN-Rfib2rQE.js": self.source.decode(),
             "traditional-commands-zh-TW.js": translate_asset(
                 self.source, OpenCC("s2twp")
             ).decode(),
-            "index-BuNqbOFW.js": 'export default {language:"en-US"}',
-            "index-C_6nve1l.js": 'export default {language:"ru-RU"}',
-            "index-B2wxV3Ox.js": 'export default {language:"ja-JP"}',
+            "en-US-DxlSu8wn.js": 'export default {language:"en-US"}',
+            "ru-RU-Cs8Uhl4d.js": 'export default {language:"ru-RU"}',
+            "ja-JP-CJxG_64J.js": 'export default {language:"ja-JP"}',
         }.items():
             path = self.root / filename
             path.write_text(content, encoding="utf-8")
@@ -271,7 +271,7 @@ class CustomEvent{constructor(type,options){this.type=type;this.detail=options.d
             + block
             + r"""
 (async()=>{
- await QT(); const menu=G$();
+ await fI(); const menu=mN();
  assert.equal(menu.currentLanguage.value.value,'zh-CN');
  assert.deepEqual(menu.availableLocales,['zh-CN','zh-TW','en-US','ru-RU','ja-JP']);
  assert.equal(menu.languageOptions.value.filter(x=>x.value==='zh-TW').length,1);
@@ -281,14 +281,14 @@ class CustomEvent{constructor(type,options){this.type=type;this.detail=options.d
  assert.equal(document.documentElement.lang,'zh-TW');
  assert.equal(stored.get('astrbot-locale'),'zh-TW');
  assert.equal(events.at(-1).detail.locale,'zh-TW');
- const traditional=JSON.stringify(ga.value);
- Ar.value='zh-CN'; await QT(); assert.equal(Ar.value,'zh-TW');
- assert.equal(JSON.stringify(ga.value),traditional);
+ const traditional=JSON.stringify(ba.value);
+ Br.value='zh-CN'; await fI(); assert.equal(Br.value,'zh-TW');
+ assert.equal(JSON.stringify(ba.value),traditional);
  await menu.switchLanguage('zh-CN');
  assert.equal(menu.currentLanguage.value.label,'简体中文');
- assert.notEqual(JSON.stringify(ga.value),traditional);
+ assert.notEqual(JSON.stringify(ba.value),traditional);
  for(const lang of ['en-US','ru-RU','ja-JP']){
-   await menu.switchLanguage(lang);assert.equal(ga.value.language,lang);
+   await menu.switchLanguage(lang);assert.equal(ba.value.language,lang);
  }
  assert.equal(stored.size,1); // No input, token or unrelated preference storage changed.
  process.stdout.write('language menu OK');
