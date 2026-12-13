@@ -107,6 +107,7 @@ class RepoInvariants(unittest.TestCase):
     def test_tracked_files(self):
         files = set(git("ls-files", "-z").decode().split("\0")[:-1])
         docs = {
+            "CHANGELOG.md",
             "README.md",
             "README.en.md",
             "docs/command-catalog.md",

@@ -1,7 +1,7 @@
 name: astrbot_plugin_traditional_commands
 display_name: 繁體指令相容
 desc: 保留原指令並加入繁體寫法，支援 Codex Pulse 與 AGY Pulse 設定、回覆與卡片繁體化，可選用 WebUI 繁體語系。停用即復原。
-version: 0.5.0
+version: 0.5.1
 author: xiangerwu
 repo: https://github.com/xiangerwu/astrbot_plugin_traditional_commands
 astrbot_version: '>=4.30.3,<4.31'

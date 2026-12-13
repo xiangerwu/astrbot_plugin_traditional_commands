@@ -112,16 +112,4 @@ AGY Pulse 可用 `/重置脈搏 狀態`、`/agy 幫助`、`/agy 測試 預定`�
 
 ## 版本更新
 
-### 0.5.0
-
-- 新增 AGY Pulse 1.0.1 的指令、設定、文字與卡片繁體化。
-- 新增傳話筒 5 筆指令與決策輪盤 2 筆別名，共增加 20 筆對照。所有補丁只在執行期間生效，不修改上游檔案。
-
-### 0.4.0
-
-- 適配 AstrBot 4.30.3 的指令、會話範圍與 WebUI 語系資產。
-- 新增 Codex Pulse v1.0.1 的指令、設定、回覆與卡片繁體化。
-- 擴充表情包管理器 5.5.2、認主 4.6.0 與更好的幫助 3.8.5 的版本相容。
-- 維護時已通過 22 項本機測試，並以部署 API 核對插件狀態與繁體語系資產；Discord 指令實機互動與介面視覺驗收仍待完成。
-
-較早的變更請見 [Git 提交紀錄](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/commits/main/)。
+版本 0.5.1。各版本的更新細節請見 [更新紀錄](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/CHANGELOG.md)。

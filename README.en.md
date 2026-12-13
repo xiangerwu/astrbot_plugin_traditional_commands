@@ -6,7 +6,9 @@
 
 Accept verified Traditional Chinese command spellings alongside the original Simplified Chinese commands. Both routes use the original plugin handler, permissions and argument parser. Prompts, names, remembered text and ordinary chat are not translated.
 
-Version 0.5.0 adds runtime localization for AGY Pulse, five Message Relay commands and two Decision Roulette aliases. The patch leaves upstream files untouched and requires no extra model calls or API keys. Live Discord interactions and visual acceptance remain untested.
+Version 0.5.1. See the [changelog](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/CHANGELOG.md) for release details.
+
+The patch leaves upstream files untouched and requires no extra model calls or API keys. Live Discord interactions and visual acceptance remain untested.
 
 ## Supported plugins
 
