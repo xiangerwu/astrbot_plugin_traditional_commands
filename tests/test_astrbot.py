@@ -2,7 +2,7 @@
 
 AST loading removes imports/decorators only. Filter, waking, registry and
 upstream handler bodies execute unchanged; no upstream code is redistributed.
-Set ASTRBOT_REFERENCE to the source snapshot described in docs/development.md.
+Set ASTRBOT_REFERENCE to the source snapshot.
 """
 
 import ast

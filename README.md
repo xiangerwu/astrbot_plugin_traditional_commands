@@ -102,11 +102,6 @@ AGY Pulse 可用 `/重置脈搏 狀態`、`/agy 幫助`、`/agy 測試 預定`�
 |---|---|
 | [介面繁體化](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/webui.md) | 開關、支援建置、輸入隔離與恢復 |
 | [完整對照](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/command-catalog.md)／[CSV](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/command-mappings.csv) | 支援的全部文字路徑；CSV 也是執行期映射來源 |
-| [實作與依據](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/design.md) | 原路由、參數隔離、設定同步與撤回 |
-| [開發與測試](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/development.md) | 重現測試、外部參考來源與已知測試邊界 |
-| [驗證記錄](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/verification-plan.md) | 已執行項目與正式驗收待辦 |
-| [開源與市場發布](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/publishing.md) | 敏感資料檢查、GitHub、打包與市場提交 |
-| [美術來源](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/artwork.md) | 介紹圖、透明圖示及角色來源 |
 
 
 ## 授權
@@ -127,6 +122,6 @@ AGY Pulse 可用 `/重置脈搏 狀態`、`/agy 幫助`、`/agy 測試 預定`�
 - 適配 AstrBot 4.30.3 的指令、會話範圍與 WebUI 語系資產。
 - 新增 Codex Pulse v1.0.1 的指令、設定、回覆與卡片繁體化。
 - 擴充表情包管理器 5.5.2、認主 4.6.0 與更好的幫助 3.8.5 的版本相容。
-- 維護時已通過 22 項本機測試，並以部署 API 核對插件狀態與繁體語系資產；Discord 指令實機互動與介面視覺驗收仍待完成。完整驗證範圍見[驗證記錄](docs/verification-plan.md)。
+- 維護時已通過 22 項本機測試，並以部署 API 核對插件狀態與繁體語系資產；Discord 指令實機互動與介面視覺驗收仍待完成。
 
 較早的變更請見 [Git 提交紀錄](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/commits/main/)。

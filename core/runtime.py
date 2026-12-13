@@ -56,18 +56,18 @@ class Compatibility:
         ) as stream:
             self.rules = list(csv.DictReader(stream))
         self.rules.sort(key=lambda row: len(row["original"].split()), reverse=True)
-        self.patches = []
-        self.active = False
+        self.patches = {}
         self.warned = set()
 
     def install(self):
-        self.active = True
+        desired = {}
         for handler in list(self.registry):
             plugin = self.plugins.get(handler.handler_module_path)
             if not plugin or not plugin.activated:
                 continue
             name = plugin.name
-            if name == "决策轮盘" and plugin.version.lstrip("v") == "1.0.0":
+            version = (plugin.version or "").lstrip("v")
+            if name == "决策轮盘" and version == "1.0.0":
                 name = "astrbot_plugin_decision_roulette"
             rules = [r for r in self.rules if r["plugin"] == name]
             if not rules:
@@ -76,8 +76,7 @@ class Compatibility:
             rules = [
                 r
                 for r in rules
-                if plugin.version.lstrip("v")
-                in (v.lstrip("v") for v in r["version"].split("|"))
+                if version in (v.lstrip("v") for v in r["version"].split("|"))
             ]
             if not rules:
                 key = (plugin.name, plugin.version)
@@ -87,23 +86,29 @@ class Compatibility:
                     )
                     self.warned.add(key)
                 continue
-            for command in handler.event_filters:
-                if not isinstance(command, self.command_type):
-                    continue
-                if any(obj is command for obj, *_ in self.patches):
-                    continue
-                self._patch_filter(command, handler, rules)
-            if any(obj is handler for obj, *_ in self.patches):
-                continue
-            if any(isinstance(f, self.command_type) for f in handler.event_filters):
-                self._patch_handler(handler)
+            commands = [
+                f for f in handler.event_filters if isinstance(f, self.command_type)
+            ]
+            if commands:
+                key = (id(handler), name, version, tuple(map(id, commands)))
+                desired[key] = handler, commands, rules
 
-    def _patch_filter(self, command, handler, rules):
+        for key in self.patches.keys() - desired.keys():
+            self._revoke(key)
+        for key in desired.keys() - self.patches.keys():
+            handler, commands, rules = desired[key]
+            patches = self.patches[key] = []
+            token = object()
+            for command in commands:
+                self._patch_filter(command, handler, rules, patches, token)
+            self._patch_handler(handler, patches, token)
+
+    def _patch_filter(self, command, handler, rules, patches, token):
         original = command.filter
 
         @wraps(original)
         def compatible(event, config):
-            if not self.active or not event.is_at_or_wake_command:
+            if not patches or not event.is_at_or_wake_command:
                 return original(event, config)
             allowed = config.get("plugin_set", ["*"])
             if allowed != ["*"] and PLUGIN_NAME not in allowed:
@@ -156,13 +161,13 @@ class Compatibility:
                 passed = original(CommandEvent(event, normalized), config)
                 if passed:
                     values = event.get_extra(EXTRA_KEY, {})
-                    values[handler.handler_full_name] = (text, normalized)
+                    values[handler.handler_full_name] = (token, text, normalized)
                     event.set_extra(EXTRA_KEY, values)
                 return passed
             return original(event, config)
 
         command.filter = compatible
-        self.patches.append((command, "filter", original, compatible))
+        patches.append((command, "filter", original, compatible))
 
     def _claimed_elsewhere(self, text, owner):
         text = re.sub(r"\s+", " ", text.strip())
@@ -180,24 +185,34 @@ class Compatibility:
                         return True
         return False
 
-    def _patch_handler(self, handler):
+    def _patch_handler(self, handler, patches, token):
         original = handler.handler
 
         @wraps(original)
         def compatible(event, *args, **kwargs):
             saved = event.get_extra(EXTRA_KEY, {}).get(handler.handler_full_name)
-            if self.active and saved and saved[0] == event.get_message_str():
-                event = CommandEvent(event, saved[1])
+            if (
+                patches
+                and saved
+                and saved[0] is token
+                and saved[1] == event.get_message_str()
+            ):
+                event = CommandEvent(event, saved[2])
             # Return the original coroutine/generator unchanged, including close
             # and cancellation semantics. Never dispatch another handler here.
             return original(event, *args, **kwargs)
 
         handler.handler = compatible
-        self.patches.append((handler, "handler", original, compatible))
+        patches.append((handler, "handler", original, compatible))
 
     def uninstall(self):
-        self.active = False
-        for obj, attr, original, wrapper in reversed(self.patches):
+        for key in list(self.patches):
+            self._revoke(key)
+
+    def _revoke(self, key):
+        patches = self.patches.pop(key)
+        for obj, attr, original, wrapper in reversed(patches):
             if getattr(obj, attr) is wrapper:
                 setattr(obj, attr, original)
-        self.patches.clear()
+        # Third-party wrappers may still call our closures after detachment.
+        patches.clear()

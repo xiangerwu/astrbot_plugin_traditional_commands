@@ -58,8 +58,4 @@ Runtime adapters preserve setting keys/values, group policy, administrator check
 - The older `astrbot_plugin_memewiki` is not supported. The GengWiki entry above refers to Niox1337's project.
 - Full production alias data was unavailable through the API. Routing uses the live effective command names, not a stale inventory.
 
-## Documentation and release
-
-[Design](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/design.md) · [Development and tests](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/development.md) · [Verification](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/verification-plan.md) · [Publishing](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/publishing.md) · [Artwork](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/docs/artwork.md)
-
 New code, documents and mappings use the [MIT license](https://github.com/xiangerwu/astrbot_plugin_traditional_commands/blob/main/LICENSE). Upstream implementations and private deployment snapshots are not distributed. The unofficial AI-generated artwork references AstrBot's character; MIT does not relicense the original character or brand.
