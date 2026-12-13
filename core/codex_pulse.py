@@ -1,4 +1,4 @@
-"""Traditional Chinese display adapters for the reviewed Codex Pulse release."""
+"""Shared Pulse localization lifecycle and the Codex Pulse display adapter."""
 
 from contextlib import aclosing
 from copy import deepcopy
@@ -10,7 +10,7 @@ NAME = "astrbot_plugin_codex_pulse"
 VERSION = "1.0.1"
 
 
-class CodexPulseLocale:
+class PulseLocale:
     def __init__(self, plugins, registry, plain_type, logger):
         from opencc import OpenCC
 
@@ -20,6 +20,7 @@ class CodexPulseLocale:
         self.logger = logger
         self.converter = OpenCC("s2twp")
         self.patches = []
+        self.installed = []
 
     def text(self, value):
         return translate_text(value, self)
@@ -39,6 +40,8 @@ class CodexPulseLocale:
             return self.text(value)
         if isinstance(value, list):
             return [self.card(item) for item in value]
+        if isinstance(value, tuple):
+            return tuple(self.card(item) for item in value)
         if isinstance(value, dict):
             return {key: self.card(item) for key, item in value.items()}
         return value
@@ -57,16 +60,17 @@ class CodexPulseLocale:
 
     def install(self):
         for module_name, metadata in list(self.plugins.items()):
-            if metadata.name != NAME or not metadata.activated:
+            if metadata.name != self.name or not metadata.activated:
                 continue
-            if metadata.version.lstrip("v") != VERSION:
+            if metadata.version.lstrip("v") != self.version:
                 self.logger.warning(
-                    "[traditional_commands] Codex Pulse 未核對版本，保留原文：%s",
+                    "[traditional_commands] %s 未核對版本，保留原文：%s",
+                    self.name,
                     metadata.version,
                 )
                 continue
             plugin = metadata.star_cls
-            if not plugin or any(owner is plugin for owner, *_ in self.patches):
+            if not plugin or any(owner is plugin for owner in self.installed):
                 continue
             for attr in ("display_name", "desc", "short_desc"):
                 value = getattr(metadata, attr, None)
@@ -82,13 +86,39 @@ class CodexPulseLocale:
             for handler in self.registry:
                 if (
                     handler.handler_module_path == module_name
-                    and handler.handler_name == "codex"
+                    and handler.handler_name == self.command
                 ):
                     self._patch_command(handler)
+            self.installed.append(plugin)
             self.logger.info(
-                "[traditional_commands] Codex Pulse %s 設定、文字與卡片繁體化已套用",
+                "[traditional_commands] %s %s 設定、文字與卡片繁體化已套用",
+                self.name,
                 metadata.version,
             )
+
+    def _patch_command(self, handler):
+        original = handler.handler
+
+        @wraps(original)
+        async def command(*args, **kwargs):
+            async with aclosing(original(*args, **kwargs)) as results:
+                async for result in results:
+                    yield self.result(result)
+
+        self._replace(handler, "handler", command)
+
+    def uninstall(self):
+        for owner, attr, original, replacement in reversed(self.patches):
+            if getattr(owner, attr) is replacement:
+                object.__setattr__(owner, attr, original)
+        self.patches.clear()
+        self.installed.clear()
+
+
+class CodexPulseLocale(PulseLocale):
+    name = NAME
+    version = VERSION
+    command = "codex"
 
     def _patch_cards(self, plugin):
         original_render = plugin.cards.render
@@ -115,20 +145,3 @@ class CodexPulseLocale:
             return self.result(await original_message(*args, **kwargs))
 
         self._replace(plugin, "card_message", card_message)
-
-    def _patch_command(self, handler):
-        original = handler.handler
-
-        @wraps(original)
-        async def command(*args, **kwargs):
-            async with aclosing(original(*args, **kwargs)) as results:
-                async for result in results:
-                    yield self.result(result)
-
-        self._replace(handler, "handler", command)
-
-    def uninstall(self):
-        for owner, attr, original, replacement in reversed(self.patches):
-            if getattr(owner, attr) is replacement:
-                object.__setattr__(owner, attr, original)
-        self.patches.clear()

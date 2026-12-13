@@ -251,8 +251,8 @@ class AstrBotTests(unittest.IsolatedAsyncioTestCase):
     async def dispatch(self, text, sender="admin", session_disabled=False):
         event = Event(text, sender)
         event.set_extra("test_session_disabled", session_disabled)
-        self.stage.ctx.plugin_manager.context.get_config = lambda **_: self.config | (
-            {"plugin_set": []} if session_disabled else {}
+        self.stage.ctx.plugin_manager.context.get_config = lambda **_: (
+            self.config | ({"plugin_set": []} if session_disabled else {})
         )
         await self.stage.process(event)
         for handler in event.get_extra("activated_handlers", []):
@@ -333,6 +333,84 @@ class AstrBotTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(self.calls), before)
             self.assertTrue(event.stopped)
             self.assertEqual(len(event.sent), 1)
+
+    async def test_agy_paths_and_aliases(self):
+        handler, command = self.add(
+            "astrbot_plugin_agy_pulse",
+            "1.0.1",
+            "agy",
+            aliases={"agy重置", "antigravity"},
+        )
+        self.runtime.install()
+        for spelling, expected in (
+            ("重置脈搏 狀態", "agy 状态"),
+            ("agy重置 測試 預定", "agy 测试 预定"),
+            ("antigravity test 預告", "agy test 预告"),
+            ("agy 退訂", "agy 取消"),
+            ("agy 訂閱", "agy 订阅"),
+            ("agy 帮助", "agy 帮助"),
+            ("agy help", "agy help"),
+        ):
+            event = await self.dispatch("/" + spelling)
+            self.assertEqual(self.calls[-1][0], expected)
+            self.assertEqual(event.message_str, spelling)
+        self.runtime.uninstall()
+        self.plugins[handler.handler_module_path].version = "1.0.2"
+        self.runtime.install()
+        await self.dispatch("/agy 退訂")
+        self.assertEqual(self.calls[-1][0], "agy 退訂")
+        self.assertEqual(command.alias, {"agy重置", "antigravity"})
+
+    async def test_relay_and_roulette_versions(self):
+        for name, version, root, aliases, spelling, expected in (
+            (
+                "astrbot_plugin_chuanhuatong",
+                "v2.4.9+local.9",
+                "切换预设",
+                (),
+                "切換預設",
+                "切换预设",
+            ),
+            (
+                "astrbot_plugin_chuanhuatong",
+                "v2.4.10",
+                "切换预设",
+                (),
+                "切換預設",
+                None,
+            ),
+            ("决策轮盘", "1.0.0", "decide", ("决定", "抽奖"), "決定", "决定"),
+            (
+                "astrbot_plugin_decision_roulette",
+                "1.1.1",
+                "decide",
+                ("决定", "抽奖"),
+                "抽獎",
+                "抽奖",
+            ),
+            (
+                "astrbot_plugin_decision_roulette",
+                "1.1.1+tw.1",
+                "decide",
+                ("决定", "決定"),
+                "決定",
+                "決定",
+            ),
+            (
+                "astrbot_plugin_decision_roulette",
+                "1.1.2",
+                "decide",
+                ("决定",),
+                "決定",
+                None,
+            ),
+        ):
+            self.registry.clear()
+            self.calls.clear()
+            self.add(name, version, root, aliases=aliases)
+            self.runtime.install()
+            await self.dispatch("/" + spelling + " 雲端")
+            self.assertEqual(self.calls, [(expected + " 雲端", {})] if expected else [])
 
     async def test_codex_pulse_parameters_aliases_and_unknown_version(self):
         handler, command = self.add(

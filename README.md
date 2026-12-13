@@ -12,7 +12,7 @@
 
 - **繁體指令**：替支援的插件補上繁體入口，沿用原本的權限、參數與會話設定。
 - **WebUI 繁體中文**：可選擇在核心介面新增「繁體中文」語系，保留其他語言。
-- **Codex Pulse 繁體化**：支援設定說明、文字回覆與通知卡片，無需開啟 WebUI 語系開關。
+- **Codex Pulse 與 AGY Pulse 繁體化**：支援設定說明、文字回覆與通知卡片，無需開啟 WebUI 語系開關。
 
 ## 安裝
 
@@ -56,9 +56,12 @@
 | 梗Wiki | 0.9.0、0.9.0+local.1 | 热梗 → 熱梗；梗插话 关 → 梗插話 關 | 16 | [Niox1337/astrbot_plugin_gengwiki](https://github.com/Niox1337/astrbot_plugin_gengwiki) |
 | 群發助手 | v1.2.4 | 群发 暂停 → 群發 暫停；群发助手 → 群發助手 | 12 | [AlanBacker/astrbot_plugin_bulk_send](https://github.com/AlanBacker/astrbot_plugin_bulk_send) |
 | Codex Pulse | v1.0.1 | codex 状态 → codex 狀態；codex 测试 发卡 → codex 測試 發卡 | 9 | [Eason4869/astrbot_plugin_codex_pulse](https://github.com/Eason4869/astrbot_plugin_codex_pulse) |
+| AGY Pulse | 1.0.1 | agy 状态 → agy 狀態；agy 取消 → agy 退訂 | 13 | [Aperfish/astrbot_plugin_agy_pulse](https://github.com/Aperfish/astrbot_plugin_agy_pulse) |
+| 傳話筒 | v2.4.9、v2.4.9+local.9 | 切换预设 → 切換預設 | 5 | [bvzrays/astrbot_plugin_chuanhuatong](https://github.com/bvzrays/astrbot_plugin_chuanhuatong) |
+| 決策輪盤 | 1.0.0、1.1.1、1.1.1+tw.1 | 决定 → 決定；抽奖 → 抽獎 | 2 | [oyxning/astrbot_plugin_decision_roulette](https://github.com/oyxning/astrbot_plugin_decision_roulette) |
 
 
-共 **94 筆對照**，包含 45 個註冊指令／子指令、2 個既有別名與 47 個固定選項路徑；它們共用原處理器，不代表新增 94 個功能。完整寫法見[指令對照](docs/command-catalog.md)。
+共 **114 筆對照**，包含 51 個指令入口、4 個既有別名與 59 個固定選項路徑，全部沿用原處理器。完整寫法見[指令對照](docs/command-catalog.md)。
 
 原簡體、既有英文別名及已列出的簡繁混合寫法都可使用。只有表列版本會套用相容處理；遇到尚未核對的版本時，插件會記錄警告並保留原行為。
 
@@ -76,18 +79,20 @@
 
 繁體語系使用 OpenCC，僅套用於已核對的 **4.30.3 WebUI 建置**，不修改原始 WebUI 檔案，也不改寫表單、聊天紀錄、API 回應、模型名稱或使用者輸入。第三方插件頁面、後端設定說明與程式寫死的文字可能仍是簡體。詳見[介面繁體化](docs/webui.md)。
 
-## Codex Pulse 繁體化
+## Codex Pulse 與 AGY Pulse 繁體化
 
-搭配 **Codex Pulse v1.0.1** 時，啟用本插件即可套用繁體指令、插件名稱、設定標題與提示、文字回覆、查詢／通知／測試卡片，以及圖片失敗時的文字備援。重新整理插件設定頁即可看到翻譯。
+搭配 **Codex Pulse v1.0.1** 或 **AGY Pulse 1.0.1** 時，啟用本插件即可套用繁體指令、插件名稱、設定標題與提示、文字回覆、查詢／通知／測試卡片，以及圖片失敗時的文字備援。重新整理插件設定頁即可看到翻譯。
 
 此功能與核心 WebUI 語系開關分開運作。設定鍵、選項值、群名單、訂閱權限、通知去重、數字、時間、來源網址與 HTML 跳脫維持原樣；既有英文、簡體指令及 `/codex重置` 別名仍可使用。
 
-停用本插件可恢復原文；Codex Pulse 重載後會自動重新套用。未知版本維持原行為，不會因此增加通知或模型呼叫。
+AGY Pulse 可用 `/重置脈搏 狀態`、`/agy 幫助`、`/agy 測試 預定`、`/agy 訂閱` 和 `/agy 退訂`。原有 `/agy重置`、`/antigravity` 和 `/agy 取消` 仍可使用。
+
+停用本插件可恢復原文，兩個 Pulse 外掛重載後都會自動重新套用。未知版本維持原行為，不會因此增加通知或模型呼叫。
 
 ## 使用限制
 
 - **Discord 原生 `/` 下拉選單不會自動翻譯**；官方 4.30.3 選單也不會自動列出別名。
-- 除 Codex Pulse 外，其他插件的設定說明與回覆仍保留原文。
+- 除 Codex Pulse 和 AGY Pulse 外，其他插件的設定說明與回覆仍保留原文。
 - 本插件不修改其他插件檔案或保存的指令設定。已在 WebUI 移除或改名的入口不會重新啟用；繁體名稱若已被占用，保留原有路由。
 - 本插件使用 AstrBot 指令篩選器的內部介面，因此限制核心版本。自訂解析方式或其他會修改相同篩選器的插件，需要另行核對。
 
@@ -111,6 +116,11 @@
 兩張圖為非官方 AI 衍生美術；MIT 不重新授權 AstrBot 原角色與品牌。回報問題請附核心／插件版本、使用的指令與去識別化日誌，不要附秘密或聊天內容。
 
 ## 版本更新
+
+### 0.5.0
+
+- 新增 AGY Pulse 1.0.1 的指令、設定、文字與卡片繁體化。
+- 新增傳話筒 5 筆指令與決策輪盤 2 筆別名，共增加 20 筆對照。所有補丁只在執行期間生效，不修改上游檔案。
 
 ### 0.4.0
 

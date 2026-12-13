@@ -66,7 +66,10 @@ class Compatibility:
             plugin = self.plugins.get(handler.handler_module_path)
             if not plugin or not plugin.activated:
                 continue
-            rules = [r for r in self.rules if r["plugin"] == plugin.name]
+            name = plugin.name
+            if name == "决策轮盘" and plugin.version.lstrip("v") == "1.0.0":
+                name = "astrbot_plugin_decision_roulette"
+            rules = [r for r in self.rules if r["plugin"] == name]
             if not rules:
                 continue
             # Manual parsers are version-specific; unknown releases fail closed.
@@ -108,6 +111,8 @@ class Compatibility:
             text = event.get_message_str()
             names = command.get_complete_command_names()
             for rule in rules:
+                if rule["kind"] == "existing_alias" and rule["traditional"] in names:
+                    continue
                 # Read effective names on every request: WebUI changes take effect
                 # immediately; removed names/aliases are never resurrected.
                 if not any(

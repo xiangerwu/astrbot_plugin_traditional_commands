@@ -7,6 +7,7 @@ from astrbot.core.star.filter.command_group import CommandGroupFilter
 from astrbot.core.star.star import star_map
 from astrbot.core.star.star_handler import star_handlers_registry
 
+from .core.agy_pulse import AgyPulseLocale
 from .core.codex_pulse import CodexPulseLocale
 from .core.runtime import Compatibility
 from .core.webui import WebUILocale
@@ -17,7 +18,7 @@ class TraditionalCommandsPlugin(Star):
         super().__init__(context)
         self.config = config
         self.webui = None
-        self.codex_pulse = None
+        self.pulse_locales = []
         self.compatibility = Compatibility(
             star_handlers_registry, star_map, CommandFilter, CommandGroupFilter, logger
         )
@@ -25,12 +26,12 @@ class TraditionalCommandsPlugin(Star):
     async def initialize(self):
         self.compatibility.install()
         try:
-            self.codex_pulse = CodexPulseLocale(
-                star_map, star_handlers_registry, Plain, logger
-            )
-            self.codex_pulse.install()
+            for locale in (CodexPulseLocale, AgyPulseLocale):
+                adapter = locale(star_map, star_handlers_registry, Plain, logger)
+                self.pulse_locales.append(adapter)
+                adapter.install()
         except ImportError:
-            logger.warning("[traditional_commands] 缺少 OpenCC，Codex Pulse 保留原文。")
+            logger.warning("[traditional_commands] 缺少 OpenCC，Pulse 外掛保留原文。")
         if self.config.get("webui_traditional_enabled", False):
             from astrbot.dashboard.services.static_file_service import StaticFileService
 
@@ -49,12 +50,12 @@ class TraditionalCommandsPlugin(Star):
     @filter.on_plugin_loaded()
     async def plugin_loaded(self, metadata):
         self.compatibility.install()
-        if self.codex_pulse:
-            self.codex_pulse.install()
+        for adapter in self.pulse_locales:
+            adapter.install()
 
     async def terminate(self):
-        if self.codex_pulse:
-            self.codex_pulse.uninstall()
+        for adapter in reversed(self.pulse_locales):
+            adapter.uninstall()
         if self.webui:
             self.webui.uninstall()
         self.compatibility.uninstall()

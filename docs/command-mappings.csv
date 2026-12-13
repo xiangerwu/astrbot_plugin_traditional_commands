@@ -93,3 +93,23 @@ astrbot_plugin_Favour_Ultra,4.4.16|v4.4.16-daily.1,registered_command,跨会话�
 astrbot_plugin_Favour_Ultra,4.4.16|v4.4.16-daily.1,registered_command,清空当前好感度,清空當前好感度,runtime_component,只轉換指令入口；保留原回應與自由輸入參數
 astrbot_plugin_Favour_Ultra,4.4.16|v4.4.16-daily.1,registered_command,好感度帮助,好感度幫助,runtime_component,只轉換指令入口；保留原回應與自由輸入參數
 astrbot_plugin_Favour_Ultra,4.4.16|v4.4.16-daily.1,registered_command,好感度指令帮助,好感度指令幫助,runtime_component,只轉換指令入口；保留原回應與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,registered_command,agy,重置脈搏,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy 状态,agy 狀態,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy 历史,agy 歷史,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy 预警,agy 預警,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy 预告,agy 預告,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy 订阅,agy 訂閱,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy 取消,agy 退訂,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy 测试,agy 測試,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy 帮助,agy 幫助,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy 测试 预定,agy 測試 預定,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy 测试 预告,agy 測試 預告,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy test 预定,agy test 預定,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_agy_pulse,1.0.1,manual_keyword,agy test 预告,agy test 預告,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_chuanhuatong,v2.4.9|v2.4.9+local.9,registered_command,切换预设,切換預設,runtime_component,保留原指令、權限與自由輸入參數
+astrbot_plugin_chuanhuatong,v2.4.9|v2.4.9+local.9,registered_command,预设列表,預設列表,runtime_component,保留原指令、權限與自由輸入參數
+astrbot_plugin_chuanhuatong,v2.4.9|v2.4.9+local.9,registered_command,传话筒开启,傳話筒開啟,runtime_component,保留原指令、權限與自由輸入參數
+astrbot_plugin_chuanhuatong,v2.4.9|v2.4.9+local.9,registered_command,传话筒关闭,傳話筒關閉,runtime_component,保留原指令、權限與自由輸入參數
+astrbot_plugin_chuanhuatong,v2.4.9|v2.4.9+local.9,registered_command,传话筒状态,傳話筒狀態,runtime_component,保留原指令、權限與自由輸入參數
+astrbot_plugin_decision_roulette,1.0.0|1.1.1|1.1.1+tw.1,existing_alias,决定,決定,same_version_source,保留原指令、權限與自由輸入參數
+astrbot_plugin_decision_roulette,1.0.0|1.1.1|1.1.1+tw.1,existing_alias,抽奖,抽獎,same_version_source,保留原指令、權限與自由輸入參數
